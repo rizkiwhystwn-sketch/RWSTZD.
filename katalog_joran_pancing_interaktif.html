@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Joran Pancing Pilihan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Animasi halus untuk modal dan transisi */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-modal {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        /* Kustomisasi scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-teal-500 selection:text-white">
+
+    <!-- Navbar / Header -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-md shadow-teal-500/20">
+                    <i class="fa-solid fa-fish-fins text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-tight text-slate-900 leading-none">Katalog Joran</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">Peralatan Pancing Berkualitas</p>
+                </div>
+            </div>
+
+            <!-- Tombol Keranjang -->
+            <button onclick="toggleCartModal()" class="relative p-2.5 sm:px-4 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-medium text-sm flex items-center gap-2 transition active:scale-95">
+                <i class="fa-solid fa-cart-shopping text-teal-600"></i>
+                <span class="hidden sm:inline">Keranjang</span>
+                <span id="cart-badge" class="bg-teal-600 text-white text-xs font-bold px-2 py-0.5 rounded-full transition-transform">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero / Banner Singkat -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-semibold tracking-wide uppercase mb-3">
+                    Koleksi Terbaru
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                    Pilih Joran Andalan Anda
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    Klik langsung pada <strong class="text-white font-semibold">tombol harga</strong> di setiap produk untuk melihat spesifikasi lengkap, memilih variasi panjang joran, dan menghitung total pesanan.
+                </p>
+            </div>
+            <!-- Dekorasi Latar -->
+            <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-x-6 translate-y-6">
+                <i class="fa-solid fa-water text-[140px]"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Kategori -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="category-filters">
+            <button onclick="filterProducts('all')" data-cat="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 text-white shadow-sm whitespace-nowrap transition">
+                Semua Varian
+            </button>
+            <button onclick="filterProducts('tegek')" data-cat="tegek" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 whitespace-nowrap transition">
+                Joran Tegek
+            </button>
+            <button onclick="filterProducts('antena')" data-cat="antena" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 whitespace-nowrap transition">
+                Joran Antena
+            </button>
+            <button onclick="filterProducts('lentur')" data-cat="lentur" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 whitespace-nowrap transition">
+                Ujung Lentur / Spring
+            </button>
+        </div>
+    </section>
+
+    <!-- Grid Katalog Produk -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-20">
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Kartu produk akan di-render di sini via JavaScript -->
+        </div>
+    </main>
+
+    <!-- Modal Detail Produk & Pilihan Harga -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 animate-modal my-auto">
+            <!-- Header Gambar Modal -->
+            <div class="relative h-56 sm:h-64 bg-slate-100 flex items-center justify-center overflow-hidden" id="modal-img-container">
+                <!-- Visual SVG / Ilustrasi Joran -->
+                <div id="modal-visual" class="w-full h-full flex items-center justify-center"></div>
+                <button onclick="closeProductModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 flex items-center justify-center shadow-md transition active:scale-90">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span id="modal-badge" class="absolute bottom-4 left-4 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-900/80 text-white backdrop-blur-sm">
+                    Kategori
+                </span>
+            </div>
+
+            <!-- Konten Modal -->
+            <div class="p-6">
+                <div class="flex justify-between items-start gap-4 mb-2">
+                    <h3 id="modal-title" class="text-xl font-bold text-slate-900 leading-snug">Nama Joran</h3>
+                </div>
+                <p id="modal-desc" class="text-sm text-slate-600 leading-relaxed mb-5">
+                    Deskripsi lengkap joran pancing.
+                </p>
+
+                <!-- Pilihan Ukuran / Panjang Joran -->
+                <div class="mb-5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+                        Pilih Ukuran / Panjang Joran:
+                    </label>
+                    <div id="size-options" class="grid grid-cols-3 gap-2.5">
+                        <!-- Tombol ukuran akan dirender dinamis -->
+                    </div>
+                </div>
+
+                <!-- Spesifikasi Singkat -->
+                <div class="bg-slate-50 rounded-2xl p-3.5 mb-6 border border-slate-100 grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <span class="text-slate-400 block">Material</span>
+                        <span id="modal-spec-mat" class="font-semibold text-slate-700">Carbon Composite</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Action / Karakter</span>
+                        <span id="modal-spec-act" class="font-semibold text-slate-700">Medium Hard</span>
+                    </div>
+                </div>
+
+                <!-- Harga Dinamis & Aksi -->
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100 mb-4">
+                    <div>
+                        <span class="text-xs text-slate-500 block">Harga Varian Terpilih</span>
+                        <span id="modal-price" class="text-2xl font-extrabold text-teal-600">Rp 0</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-1">
+                        <button onclick="updateModalQty(-1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 font-bold shadow-sm hover:bg-slate-50 active:scale-95">-</button>
+                        <span id="modal-qty" class="w-8 text-center font-bold text-sm">1</span>
+                        <button onclick="updateModalQty(1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 font-bold shadow-sm hover:bg-slate-50 active:scale-95">+</button>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Cepat -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="addToCartFromModal()" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95">
+                        <i class="fa-solid fa-cart-plus"></i>
+                        <span>Tambah Keranjang</span>
+                    </button>
+                    <button onclick="orderDirectWhatsApp()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition active:scale-95">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Pesan via WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Keranjang Belanja -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-end">
+        <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-modal">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-bag-shopping text-teal-600 text-xl"></i>
+                    <h3 class="font-bold text-lg text-slate-900">Keranjang Pesanan</h3>
+                </div>
+                <button onclick="toggleCartModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Daftar Item Keranjang -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <!-- Item keranjang dirender via JS -->
+            </div>
+
+            <!-- Footer Kalkulasi Total -->
+            <div class="p-5 border-t border-slate-200 bg-slate-50">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm font-medium text-slate-600">Total Estimasi</span>
+                    <span id="cart-total-price" class="text-xl font-extrabold text-slate-900">Rp 0</span>
+                </div>
+                <button onclick="checkoutCartWhatsApp()" id="checkout-wa-btn" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition active:scale-95">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>Kirim Pesanan ke WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast (Pengganti alert) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 hidden">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <i class="fa-solid fa-circle-check text-teal-400"></i>
+            <span id="toast-message">Berhasil ditambahkan!</span>
+        </div>
+    </div>
+
+    <script>
+        // Nomor WhatsApp Penjual (Bisa disesuaikan)
+        const SELLER_WA_NUMBER = "6281234567890";
+
+        // Data Produk Katalog berdasarkan varian joran pengguna
+        const products = [
+            {
+                id: "joran-tosca",
+                name: "Joran Tegek Hijau Tosca Super Hard",
+                category: "tegek",
+                categoryLabel: "Joran Tegek",
+                shortDesc: "Tegek ruas pendek warna hijau tosca metalik dengan karakter kaku (Super Hard), ringan dan kuat.",
+                fullDesc: "Joran tegek portabel dengan balutan warna hijau tosca mengkilap. Dirancang dengan karakter Super Hard High Performance yang sangat responsif saat strike ikan target di kolam maupun sungai.",
+                material: "High Carbon Fiber",
+                action: "Super Hard / Kaku",
+                accentColor: "#0d9488", // Teal
+                bgGradient: "from-teal-500/20 via-emerald-500/10 to-slate-100",
+                variants: [
+                    { size: "270 cm", price: 85000 },
+                    { size: "360 cm", price: 110000 },
+                    { size: "450 cm", price: 135000 }
+                ],
+                svgIcon: `
+                    <svg viewBox="0 0 200 140" class="w-44 h-32 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="toscaGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#2dd4bf"/>
+                                <stop offset="100%" stop-color="#0f766e"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="20" y="95" width="130" height="18" rx="6" transform="rotate(-32 20 95)" fill="url(#toscaGrad)"/>
+                        <rect x="128" y="28" width="45" height="10" rx="3" transform="rotate(-32 128 28)" fill="#1e293b"/>
+                        <line x1="135" y1="25" x2="142" y2="35" stroke="#38bdf8" stroke-width="2"/>
+                        <line x1="145" y1="19" x2="152" y2="29" stroke="#38bdf8" stroke-width="2"/>
+                        <line x1="155" y1="13" x2="162" y2="23" stroke="#38bdf8" stroke-width="2"/>
+                    </svg>`
+            },
+            {
+                id: "joran-stabilo",
+                name: "Joran Antena Kuning Stabilo Ring Biru",
+                category: "antena",
+                categoryLabel: "Joran Antena",
+                shortDesc: "Joran antena teleskopik kombinasi hitam dan kuning stabilo cerah dengan ring guide aksen biru.",
+                fullDesc: "Joran teleskopik (antena) dengan visibilitas tinggi berkat balutan kuning stabilo. Dilengkapi ring guide keramik halus dengan aksen biru serta ujung solid yang sensitif.",
+                material: "Composite Graphite",
+                action: "Medium Fast",
+                accentColor: "#eab308", // Yellow
+                bgGradient: "from-lime-400/25 via-yellow-400/10 to-slate-100",
+                variants: [
+                    { size: "180 cm", price: 75000 },
+                    { size: "210 cm", price: 90000 },
+                    { size: "240 cm", price: 105000 }
+                ],
+                svgIcon: `
+                    <svg viewBox="0 0 200 140" class="w-44 h-32 drop-shadow-md">
+                        <rect x="25" y="100" width="90" height="16" rx="4" transform="rotate(-35 25 100)" fill="#bef264"/>
+                        <rect x="95" y="51" width="65" height="11" rx="3" transform="rotate(-35 95 51)" fill="#0f172a"/>
+                        <circle cx="115" cy="40" r="4" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+                        <circle cx="132" cy="28" r="3.5" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+                        <circle cx="148" cy="17" r="3" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+                        <line x1="152" y1="14" x2="172" y2="2" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>`
+            },
+            {
+                id: "joran-spring-hitam",
+                name: "Joran Ujung Spring Perak Carbon Ulir",
+                category: "lentur",
+                categoryLabel: "Ujung Lentur",
+                shortDesc: "Joran motif ulir carbon gelap dengan ujung per/spring baja spiral anti kusut dan super sensitif.",
+                fullDesc: "Dirancang khusus untuk mendeteksi getaran halus ikan. Ujung spiral baja tahan karat (spring tip) memberikan kelenturan ekstra tanpa khawatir patah saat hentakan mendadak.",
+                material: "Spiral Carbon + Stainless Spring",
+                action: "Ultra Light / Lentur",
+                accentColor: "#475569", // Slate
+                bgGradient: "from-slate-400/25 via-zinc-300/15 to-slate-100",
+                variants: [
+                    { size: "150 cm", price: 95000 },
+                    { size: "180 cm", price: 115000 },
+                    { size: "210 cm", price: 130000 }
+                ],
+                svgIcon: `
+                    <svg viewBox="0 0 200 140" class="w-44 h-32 drop-shadow-md">
+                        <rect x="25" y="98" width="95" height="16" rx="5" transform="rotate(-33 25 98)" fill="#334155"/>
+                        <path d="M108 46 Q115 35 120 42 Q125 30 130 37 Q135 25 140 31 Q145 20 150 25 L162 17" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M108 46 Q115 35 120 42 Q125 30 130 37 Q135 25 140 31 Q145 20 150 25 L162 17" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>`
+            },
+            {
+                id: "joran-spring-biru",
+                name: "Joran Ujung Spring Kuning Metalik Biru",
+                category: "lentur",
+                categoryLabel: "Ujung Lentur",
+                shortDesc: "Kombinasi blank kuning madu dengan sambungan biru metalik dan ujung spiral baja presisi.",
+                fullDesc: "Tampilan elegan dengan balutan warna kuning madu dan aksen biru metalik glossy. Ujung per baja menjaga senar tetap stabil dan meningkatkan sensitivitas tarikan.",
+                material: "Fiberglass Solid + Spring Tip",
+                action: "Light / Sensitif",
+                accentColor: "#2563eb", // Blue
+                bgGradient: "from-amber-400/20 via-blue-500/15 to-slate-100",
+                variants: [
+                    { size: "135 cm", price: 80000 },
+                    { size: "165 cm", price: 95000 },
+                    { size: "180 cm", price: 110000 }
+                ],
+                svgIcon: `
+                    <svg viewBox="0 0 200 140" class="w-44 h-32 drop-shadow-md">
+                        <rect x="22" y="100" width="75" height="16" rx="4" transform="rotate(-33 22 100)" fill="#d97706"/>
+                        <rect x="85" y="59" width="35" height="16" rx="2" transform="rotate(-33 85 59)" fill="#1d4ed8"/>
+                        <path d="M116 42 Q123 31 128 38 Q133 26 138 33 Q143 21 148 27 L160 19" fill="none" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round"/>
+                    </svg>`
+            },
+            {
+                id: "joran-oren",
+                name: "Joran Oren Cerah + Hook Keeper Pelangi",
+                category: "lentur",
+                categoryLabel: "Ujung Lentur",
+                shortDesc: "Joran warna oranye cerah lengkap dengan pengait kail (hook keeper) pelangi dan ujung spring.",
+                fullDesc: "Joran unik berwarna oranye menyala yang mudah terlihat di segala kondisi cahaya. Sudah termasuk aksesori hook keeper warna pelangi untuk mengaitkan kail saat berpindah spot.",
+                material: "High Density Fiber",
+                action: "Medium Light",
+                accentColor: "#ea580c", // Orange
+                bgGradient: "from-orange-500/25 via-rose-400/10 to-slate-100",
+                variants: [
+                    { size: "150 cm", price: 85000 },
+                    { size: "180 cm", price: 100000 },
+                    { size: "210 cm", price: 120000 }
+                ],
+                svgIcon: `
+                    <svg viewBox="0 0 200 140" class="w-44 h-32 drop-shadow-md">
+                        <rect x="25" y="102" width="95" height="16" rx="4" transform="rotate(-35 25 102)" fill="#f97316"/>
+                        <rect x="65" y="72" width="12" height="20" rx="4" transform="rotate(-35 65 72)" fill="#ec4899"/>
+                        <circle cx="62" cy="84" r="5" fill="none" stroke="#334155" stroke-width="2"/>
+                        <path d="M105 46 Q112 35 117 42 Q122 30 127 37 Q132 25 137 31 L148 23" fill="none" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round"/>
+                    </svg>`
+            }
+        ];
+
+        // State Aplikasi
+        let currentCategory = 'all';
+        let selectedProduct = null;
+        let selectedVariantIndex = 0;
+        let modalQuantity = 1;
+        let cart = [];
+
+        // Format Rupiah
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        }
+
+        // Render Katalog Produk
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+
+            const filtered = currentCategory === 'all'
+                ? products
+                : products.filter(p => p.category === currentCategory);
+
+            filtered.forEach(product => {
+                const startPrice = product.variants[0].price;
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group";
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Area Visual Produk -->
+                        <div onclick="openProductModal('${product.id}')" class="cursor-pointer relative h-48 bg-gradient-to-br ${product.bgGradient} flex items-center justify-center p-4 overflow-hidden">
+                            <div class="transform group-hover:scale-110 transition-transform duration-300">
+                                ${product.svgIcon}
+                            </div>
+                            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/90 text-slate-700 shadow-sm">
+                                ${product.categoryLabel}
+                            </span>
+                            <span class="absolute bottom-3 right-3 text-xs font-medium text-slate-600 bg-white/80 backdrop-blur-sm px-2.5 py-1 rounded-lg">
+                                ${product.variants.length} Ukuran
+                            </span>
+                        </div>
+
+                        <!-- Info Produk -->
+                        <div class="p-5 pb-3">
+                            <h3 onclick="openProductModal('${product.id}')" class="cursor-pointer font-bold text-lg text-slate-900 group-hover:text-teal-600 transition-colors line-clamp-1 mb-1.5">
+                                ${product.name}
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 leading-relaxed">
+                                ${product.shortDesc}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Harga Interaktif (Bisa Dipencet) -->
+                    <div class="p-5 pt-2">
+                        <button onclick="openProductModal('${product.id}')" class="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-teal-600 text-white flex items-center justify-between shadow-md hover:shadow-teal-600/25 transition-all duration-200 active:scale-[0.98] group/btn">
+                            <div class="text-left">
+                                <span class="block text-[10px] uppercase tracking-wider text-slate-300 group-hover/btn:text-teal-100">Mulai dari</span>
+                                <span class="font-extrabold text-base sm:text-lg tracking-tight">${formatRupiah(startPrice)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-xl text-xs font-semibold">
+                                <span>Pilih</span>
+                                <i class="fa-solid fa-chevron-right text-[10px] group-hover/btn:translate-x-0.5 transition-transform"></i>
+                            </div>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter Kategori
+        function filterProducts(category) {
+            currentCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = "filter-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 text-white shadow-sm whitespace-nowrap transition";
+                } else {
+                    btn.className = "filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 whitespace-nowrap transition";
+                }
+            });
+            renderProducts();
+        }
+
+        // Buka Modal Detail Produk saat Harga Dipencet
+        function openProductModal(productId) {
+            selectedProduct = products.find(p => p.id === productId);
+            if (!selectedProduct) return;
+
+            selectedVariantIndex = 0;
+            modalQuantity = 1;
+
+            // Isi data ke modal
+            const imgContainer = document.getElementById('modal-img-container');
+            imgContainer.className = `relative h-52 sm:h-60 bg-gradient-to-br ${selectedProduct.bgGradient} flex items-center justify-center overflow-hidden`;
+            document.getElementById('modal-visual').innerHTML = `<div class="scale-125">${selectedProduct.svgIcon}</div>`;
+            document.getElementById('modal-badge').textContent = selectedProduct.categoryLabel;
+            document.getElementById('modal-title').textContent = selectedProduct.name;
+            document.getElementById('modal-desc').textContent = selectedProduct.fullDesc;
+            document.getElementById('modal-spec-mat').textContent = selectedProduct.material;
+            document.getElementById('modal-spec-act').textContent = selectedProduct.action;
+            document.getElementById('modal-qty').textContent = modalQuantity;
+
+            renderSizeOptions();
+            updateModalPrice();
+
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        // Tutup Modal Produk
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        // Render Pilihan Ukuran Joran
+        function renderSizeOptions() {
+            const container = document.getElementById('size-options');
+            container.innerHTML = '';
+
+            selectedProduct.variants.forEach((variant, index) => {
+                const isSelected = index === selectedVariantIndex;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    selectedVariantIndex = index;
+                    renderSizeOptions();
+                    updateModalPrice();
+                };
+
+                btn.className = isSelected
+                    ? "py-2.5 px-3 rounded-xl border-2 border-teal-600 bg-teal-50/70 text-teal-800 font-bold text-sm flex flex-col items-center justify-center transition shadow-sm"
+                    : "py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm flex flex-col items-center justify-center transition";
+
+                btn.innerHTML = `
+                    <span>${variant.size}</span>
+                    <span class="text-[11px] ${isSelected ? 'text-teal-600 font-semibold' : 'text-slate-400'} mt-0.5">${formatRupiah(variant.price)}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        // Update Jumlah di Modal
+        function updateModalQty(delta) {
+            modalQuantity = Math.max(1, modalQuantity + delta);
+            document.getElementById('modal-qty').textContent = modalQuantity;
+            updateModalPrice();
+        }
+
+        // Update Tampilan Harga Dinamis di Modal
+        function updateModalPrice() {
+            const variant = selectedProduct.variants[selectedVariantIndex];
+            const total = variant.price * modalQuantity;
+            document.getElementById('modal-price').textContent = formatRupiah(total);
+        }
+
+        // Tambah ke Keranjang dari Modal
+        function addToCartFromModal() {
+            const variant = selectedProduct.variants[selectedVariantIndex];
+            const existingIndex = cart.findIndex(
+                item => item.productId === selectedProduct.id && item.size === variant.size
+            );
+
+            if (existingIndex > -1) {
+                cart[existingIndex].qty += modalQuantity;
+            } else {
+                cart.push({
+                    productId: selectedProduct.id,
+                    name: selectedProduct.name,
+                    size: variant.size,
+                    price: variant.price,
+                    qty: modalQuantity
+                });
+            }
+
+            updateCartUI();
+            closeProductModal();
+            showToast(`Ditambahkan: ${selectedProduct.name} (${variant.size})`);
+        }
+
+        // Pesan Langsung via WhatsApp dari Modal
+        function orderDirectWhatsApp() {
+            const variant = selectedProduct.variants[selectedVariantIndex];
+            const total = variant.price * modalQuantity;
+            const message = `Halo, saya tertarik memesan joran dari katalog:\n\n` +
+                `• Produk: *${selectedProduct.name}*\n` +
+                `• Ukuran: *${variant.size}*\n` +
+                `• Jumlah: *${modalQuantity} pcs*\n` +
+                `• Total Harga: *${formatRupiah(total)}*\n\n` +
+                `Apakah stoknya tersedia?`;
+
+            const url = `https://wa.me/${SELLER_WA_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // Toggle Modal Keranjang
+        function toggleCartModal() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+            renderCartItems();
+        }
+
+        // Update Badge & Total Keranjang
+        function updateCartUI() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const badge = document.getElementById('cart-badge');
+            badge.textContent = totalQty;
+            badge.classList.add('scale-125');
+            setTimeout(() => badge.classList.remove('scale-125'), 200);
+            renderCartItems();
+        }
+
+        // Render Isi Keranjang
+        function renderCartItems() {
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total-price');
+            const checkoutBtn = document.getElementById('checkout-wa-btn');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-basket-shopping text-2xl"></i>
+                        </div>
+                        <p class="font-semibold text-slate-700">Keranjang masih kosong</p>
+                        <p class="text-xs text-slate-400 mt-1 max-w-[220px]">Klik tombol harga pada joran yang Anda inginkan untuk mulai memilih.</p>
+                    </div>
+                `;
+                totalEl.textContent = "Rp 0";
+                checkoutBtn.disabled = true;
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            container.innerHTML = '';
+            let grandTotal = 0;
+
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.qty;
+                grandTotal += subtotal;
+
+                const div = document.createElement('div');
+                div.className = "p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3";
+                div.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-sm text-slate-900 truncate">${item.name}</h4>
+                        <span class="inline-block text-xs font-medium text-teal-700 bg-teal-100/70 px-2 py-0.5 rounded-md mt-1">
+                            Ukuran: ${item.size}
+                        </span>
+                        <p class="text-xs font-bold text-slate-700 mt-1.5">${formatRupiah(subtotal)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="changeCartItemQty(${index}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-100">-</button>
+                        <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+                        <button onclick="changeCartItemQty(${index}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-100">+</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            totalEl.textContent = formatRupiah(grandTotal);
+        }
+
+        // Ubah Qty Item di Keranjang
+        function changeCartItemQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        // Checkout Semua Isi Keranjang ke WhatsApp
+        function checkoutCartWhatsApp() {
+            if (cart.length === 0) return;
+
+            let grandTotal = 0;
+            let itemLines = cart.map((item, i) => {
+                const sub = item.price * item.qty;
+                grandTotal += sub;
+                return `${i + 1}. *${item.name}* (${item.size}) x${item.qty} = ${formatRupiah(sub)}`;
+            }).join('\n');
+
+            const message = `Halo, saya ingin memesan beberapa produk dari katalog joran:\n\n` +
+                `${itemLines}\n\n` +
+                `*Total Keseluruhan: ${formatRupiah(grandTotal)}*\n\n` +
+                `Mohon info ketersediaan dan ongkirnya. Terima kasih!`;
+
+            const url = `https://wa.me/${SELLER_WA_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // Tampilkan Notifikasi Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        // Tutup modal jika klik di luar area konten
+        document.getElementById('product-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeProductModal();
+        });
+        document.getElementById('cart-modal').addEventListener('click', function(e) {
+            if (e.target === this) toggleCartModal();
+        });
+
+        // Inisialisasi awal
+        renderProducts();
+    </script>
+</body>
+</html>
